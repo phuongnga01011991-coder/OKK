@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bé Chăm Đọc K2 - Hệ Thống Luyện Đọc Thông Minh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --primary-light: #eff6ff;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --text-color: #1e293b;
+            --bg-workspace: #f8fafc;
+            --border-radius-large: 20px;
+            --shadow-soft: 0 10px 25px -5px rgba(59, 130, 246, 0.08);
+            --transition-smooth: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        body.dark-mode {
+            --bg-workspace: #0f172a;
+            --text-color: #f1f5f9;
+            --primary-light: #1e293b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; }
+        h1, h2, h3, .btn-main { font-family: 'Fredoka', sans-serif; }
+        body { background-color: var(--bg-workspace); color: var(--text-color); padding: 20px; transition: var(--transition-smooth); }
+        .hidden { display: none !important; }
+        .margin-top-20 { margin-top: 20px; }
+        
+        .card-layout { background: #ffffff; border-radius: var(--border-radius-large); padding: 30px; box-shadow: var(--shadow-soft); max-width: 850px; margin: 30px auto; position: relative; border: 3px solid transparent; transition: var(--transition-smooth); }
+        body.dark-mode .card-layout { background: #1e293b; }
+
+        .auth-card { max-width: 440px; text-align: center; margin: 80px auto; }
+        .input-group { text-align: left; margin-bottom: 18px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 700; }
+        .input-group input, .input-group textarea { width: 100%; padding: 14px; border: 3px solid #e2e8f0; border-radius: var(--border-radius-large); outline: none; font-size: 1rem; transition: var(--transition-smooth); }
+        body.dark-mode .input-group input, body.dark-mode .input-group textarea { background: #0f172a; border-color: #334155; color: white; }
+        .input-group textarea { height: 150px; resize: none; }
+        .input-group input:focus, .input-group textarea:focus { border-color: var(--primary-color); }
+
+        .btn-main { width: 100%; padding: 14px; background: var(--primary-color); color: white; border: none; border-radius: var(--border-radius-large); font-size: 1.1rem; cursor: pointer; transition: var(--transition-smooth); box-shadow: 0 5px 15px rgba(59, 130, 246, 0.2); }
+        .btn-main:hover { transform: scale(1.02); }
+        
+        .studio-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 25px; margin-top: 25px; }
+        @media (max-width: 768px) { .studio-grid { grid-template-columns: 1fr; } }
+        
+        .viewport-camera { position: relative; width: 100%; padding-top: 75%; background: #000; border-radius: var(--border-radius-large); overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.6); }
+        #video-preview { position: absolute; top:0; left:0; width:100%; height:100%; object-fit: cover; }
+        
+        .rec-badge { position: absolute; top: 15px; left: 15px; background: var(--danger-color); color: white; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 6px; animation: pulse 1s infinite alternate; }
+        .dot { width: 10px; height: 10px; background: white; border-radius: 50%; }
+        @keyframes pulse { from { opacity: 0.6; } to { opacity: 1; } }
+        
+        .timer { position: absolute; bottom: 15px; right: 15px; background: rgba(0,0,0,0.75); color: white; padding: 4px 12px; border-radius: 8px; font-size: 1.1rem; font-weight: 700; }
+        .btn-danger { background: var(--danger-color); box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3); }
+        
+        .secret-teacher-trigger { position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: var(--accent-color); cursor: pointer; font-size: 1.5rem; }
+        
+        .teacher-layout { display: grid; grid-template-columns: 260px 1fr; gap: 25px; max-width: 1250px; margin: 0 auto; padding-top: 20px; }
+        @media (max-width: 900px) { .teacher-layout { grid-template-columns: 1fr; } }
+        .sidebar { background: white; padding: 25px; border-radius: var(--border-radius-large); height: fit-content; box-shadow: var(--shadow-soft); }
+        body.dark-mode .sidebar { background: #1e293b; }
+        
+        .data-table { width: 100%; border-collapse: collapse; background: white; border-radius: var(--border-radius-large); overflow: hidden; box-shadow: var(--shadow-soft); margin-top: 15px; }
+        body.dark-mode .data-table { background: #1e293b; }
+        .data-table th, .data-table td { padding: 14px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; }
+        body.dark-mode .data-table th, body.dark-mode .data-table td { border-color: #334155; }
+        .data-table th { background: var(--primary-light); color: var(--primary-color); font-weight: 700; }
+        
+        .btn-toggle-dark { position: fixed; bottom: 20px; right: 20px; padding: 12px 16px; background: #1e293b; color: white; border: none; border-radius: 50%; cursor: pointer; box-shadow: var(--shadow-soft); font-size: 1.2rem; }
+        
+        .btn-view-video { background: var(--primary-color); color: white; padding: 6px 12px; border-radius: 12px; text-decoration: none; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-delete-row { background: var(--danger-color); color: white; padding: 6px 12px; border-radius: 8px; border: none; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+        .btn-delete-selected { background: var(--danger-color); color: white; padding: 10px 18px; border-radius: 12px; border: none; font-size: 0.9rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); }
+        .btn-sort { background: var(--accent-color); color: white; padding: 10px 18px; border-radius: 12px; border: none; font-size: 0.9rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2); }
+
+        .word-wrong-submitted { color: #ef4444; font-weight: 700; text-decoration: underline; background-color: #fee2e2; padding: 2px 4px; border-radius: 4px; }
+        .retry-sentence-card { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; padding: 15px; border-radius: 16px; margin-top: 15px; font-weight: 600; line-height: 1.8; }
+        
+        .checkbox-large { width: 18px; height: 18px; cursor: pointer; }
+        .th-sortable { cursor: pointer; user-select: none; }
+        .th-sortable:hover { background-color: #dbeafe; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <button onclick="toggleDarkMode()" class="btn-toggle-dark" title="Đổi giao diện bảo vệ mắt"><i class="fa-solid fa-moon"></i></button>
+
+    <!-- 1. MÀN HÌNH ĐĂNG NHẬP -->
+    <div id="view-auth" class="card-layout auth-card">
+        <button class="secret-teacher-trigger" onclick="promptTeacherLogin()" title="Dành cho Giáo viên"><i class="fa-solid fa-book-bookmark"></i></button>
+        
+        <h2 style="font-size: 2rem; color: var(--primary-color); margin-bottom: 5px;"><i class="fa-solid fa-graduation-cap" style="color: var(--accent-color);"></i> Bé Chăm Đọc</h2>
+        <p style="color: #64748b; margin-bottom: 25px;">Hãy nhập tên để cùng cô luyện đọc bài nhé!</p>
+        
+        <form id="form-student" onsubmit="loginStudent(event)">
+            <div class="input-group">
+                <label>Họ và tên của bé</label>
+                <input type="text" id="stu-name" placeholder="Ví dụ: Nguyễn Văn Nam" required>
+            </div>
+            <div class="input-group">
+                <label>Lớp học của con</label>
+                <input type="text" id="stu-class" placeholder="Ví dụ: 2B6" required>
+            </div>
+            <button type="submit" class="btn-main">Vào Học Ngay Thôi! 🚀</button>
+        </form>
+    </div>
+
+    <!-- 2. GIAO DIỆN HỌC SINH -->
+    <div id="view-student" class="card-layout hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div style="font-size: 2.5rem;">🎒</div>
+                <div>
+                    <span id="label-student-info" style="background: var(--accent-color); color: white; padding: 4px 14px; border-radius: 20px; font-size: 0.9rem; font-weight: 700;">Lớp</span>
+                </div>
+            </div>
+            <button onclick="location.reload()" style="background: #f1f5f9; border: none; color: var(--danger-color); padding: 12px; border-radius: 50%; cursor: pointer;"><i class="fa-solid fa-power-off"></i></button>
+        </div>
+
+        <div id="student-task-list" class="margin-top-20" style="background: var(--primary-light); padding: 25px; border-radius: var(--border-radius-large); border: 2px dashed var(--primary-color);">
+            <h4 style="font-size: 1.2rem; color: var(--primary-color);"><i class="fa-solid fa-book-open"></i> Bài đọc hôm nay cô giao: <b id="student-task-title">Đang tải bài đọc...</b></h4>
+            <button class="btn-main margin-top-20" onclick="startReadingChallenge()">Mở Camera Để Đọc Bài 🌟</button>
+        </div>
+
+        <div id="student-studio" class="studio-grid hidden">
+            <div class="card-layout" style="margin: 0; padding: 25px; border-color: #cbd5e1;">
+                <h3 style="color: var(--primary-color); margin-bottom: 15px;">Con hãy nhìn chữ và đọc thật to nhé:</h3>
+                <div id="student-reading-content" style="font-size: 1.3rem; line-height: 2; color: #334155; font-weight: 600;"></div>
+                
+                <div id="retry-sentences-container" class="retry-sentence-card hidden">
+                    <h4 style="color:#b91c1c; margin-bottom:10px;"><i class="fa-solid fa-circle-exclamation"></i> BÉ CẦN LUYỆN ĐỌC LẠI CÁC CÂU SAU:</h4>
+                    <div id="wrong-sentences-list"></div>
+                </div>
+            </div>
+            <div>
+                <div class="viewport-camera">
+                    <video id="video-preview" autoplay muted></video>
+                    <div id="badge-rec" class="rec-badge hidden"><span class="dot"></span> ĐANG QUAY CLIP</div>
+                    <div id="timer-box" class="timer">00:00</div>
+                </div>
+                <button class="btn-main btn-danger margin-top-20" id="btn-submit-reading" onclick="finishAndUploadReading()">Con Đọc Xong Rồi, Nộp Bài! 🎉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. GIAO DIỆN GIÁO VIÊN -->
+    <div id="view-teacher" class="teacher-layout hidden">
+        <aside class="sidebar">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 25px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px;">
+                <div style="font-size: 2rem;">👩‍🏫</div>
+                <div>
+                    <h3 style="color: var(--primary-color);">Giáo viên</h3>
+                    <p style="font-size: 0.8rem; color: #64748b;">Quản lý lớp học</p>
+                </div>
+            </div>
+            <button class="btn-main" style="background: #cbd5e1; color: #1e293b; box-shadow: none;" onclick="location.reload()"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>
+        </aside>
+        
+        <main class="main-content">
+            <div class="card-layout" style="margin: 0 0 25px 0;">
+                <h2 style="color: var(--primary-color); margin-bottom: 15px;"><i class="fa-solid fa-pen-to-square"></i> Đăng / Thay đổi bài tập đọc</h2>
+                <div class="input-group">
+                    <label>Tiêu đề bài học</label>
+                    <input type="text" id="teacher-new-title" placeholder="Ví dụ: Chuyện Quả Bầu (Trang 45)">
+                </div>
+                <div class="input-group">
+                    <label>Nội dung bài tập đọc</label>
+                    <textarea id="teacher-new-content" placeholder="Gõ hoặc dán nội dung bài thơ, đoạn văn vào đây..."></textarea>
+                </div>
+                <button class="btn-main" style="background: var(--accent-color);" onclick="updateLessonInCloud()">Cập Nhật Bài Đọc Lên Hệ Thống 🚀</button>
+            </div>
+
+            <div class="card-layout" style="margin: 0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:10px;">
+                    <h2><i class="fa-solid fa-rectangle-list"></i> Danh sách học sinh đã nộp bài</h2>
+                    <div style="display:flex; gap:10px;">
+                        <!-- NÚT SẮP XẾP THEO LỚP -->
+                        <button class="btn-sort" onclick="sortSubmissionsByClass()">
+                            <i class="fa-solid fa-arrow-down-a-z"></i> Sắp xếp theo Lớp
+                        </button>
+                        <button class="btn-delete-selected" onclick="deleteSelectedSubmissions()">
+                            <i class="fa-solid fa-trash-can"></i> Xóa các bài đã chọn
+                        </button>
+                    </div>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width:6%; text-align:center;"><input type="checkbox" id="select-all-cb" class="checkbox-large" onclick="toggleSelectAll(this)"></th>
+                            <th style="width:25%;">Tên Học Sinh</th>
+                            <th style="width:14%;" class="th-sortable" onclick="sortSubmissionsByClass()" title="Bấm để sắp xếp danh sách theo Tên lớp">
+                                Lớp <i class="fa-solid fa-sort" style="font-size:0.8rem; margin-left:4px;"></i>
+                            </th>
+                            <th style="width:15%;">Thời Gian</th>
+                            <th style="width:23%;">Video Clip Giọng Đọc</th>
+                            <th style="width:17%;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacher-table-body"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://ystypuuwjdkzwwpazgmj.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_ZeLhcjHPMCOvwZAKuBNtOQ_81ehkqgG";
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let streamRef = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let timerInterval = null;
+        let totalSeconds = 0;
+        let activeStudent = {};
+        
+        let originalText = "";
+        let originalSentences = [];
+        let spokenTranscriptFull = "";
+        let recognition = null;
+        let allSubmissions = [];
+        let isClassSortAsc = true; // Biến ghi nhận trạng thái sắp xếp theo Lớp (A-Z hay Z-A)
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        function promptTeacherLogin() {
+            const password = prompt("🔐 Vui lòng nhập mật khẩu dành cho Giáo viên:");
+            if (password === "12345") {
+                document.getElementById('view-auth').classList.add('hidden');
+                document.getElementById('view-teacher').classList.remove('hidden');
+                loadTeacherData();
+            } else if (password !== null) {
+                alert("⚠️ Sai mật khẩu quản trị rồi ạ!");
+            }
+        }
+
+        async function loginStudent(e) {
+            e.preventDefault();
+            activeStudent.name = document.getElementById('stu-name').value.trim();
+            activeStudent.class = document.getElementById('stu-class').value.trim();
+            
+            document.getElementById('view-auth').classList.add('hidden');
+            document.getElementById('view-student').classList.remove('hidden');
+            document.getElementById('label-student-info').innerText = `${activeStudent.name} - Lớp ${activeStudent.class}`;
+            
+            const { data, error } = await supabaseClient.from('bai_doc').select('*').order('id', { ascending: false }).limit(1);
+            if (data && data.length > 0) {
+                document.getElementById('student-task-title').innerText = data[0].tieu_de;
+                originalText = data[0].noi_dung;
+                
+                originalSentences = originalText.split(/(?<=[.!?])\s+/);
+                document.getElementById('student-reading-content').innerText = originalText;
+            } else {
+                document.getElementById('student-task-title').innerText = "Chưa có bài đọc nào";
+                document.getElementById('student-reading-content').innerText = "Hiện chưa có bài đọc nào được giao.";
+            }
+        }
+
+        async function startReadingChallenge() {
+            try {
+                recordedChunks = [];
+                spokenTranscriptFull = "";
+                
+                streamRef = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                document.getElementById('video-preview').srcObject = streamRef;
+
+                document.getElementById('student-task-list').classList.add('hidden');
+                document.getElementById('student-studio').classList.remove('hidden');
+                document.getElementById('badge-rec').classList.remove('hidden');
+
+                const options = { mimeType: "video/webm;codecs=vp8,opus", videoBitsPerSecond: 250000 };
+                mediaRecorder = new MediaRecorder(streamRef, options);
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) recordedChunks.push(e.data);
+                };
+                mediaRecorder.start(1000);
+
+                totalSeconds = 0;
+                timerInterval = setInterval(() => {
+                    totalSeconds++;
+                    let mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+                    let secs = String(totalSeconds % 60).padStart(2, '0');
+                    document.getElementById('timer-box').innerText = `${mins}:${secs}`;
+                }, 1000);
+
+                startSilentSpeechRecognition();
+
+            } catch (err) {
+                alert("Bé ơi, bấm 'Cho phép' mở máy ảnh và micro để cô nhìn thấy con đọc bài nhé!");
+            }
+        }
+
+        function startSilentSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return;
+
+            try {
+                recognition = new SpeechRecognition();
+                recognition.lang = 'vi-VN';
+                recognition.continuous = true;
+                recognition.interimResults = true;
+
+                recognition.onresult = (event) => {
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        if (event.results[i].isFinal || event.results[i][0].confidence > 0.3) {
+                            spokenTranscriptFull += " " + event.results[i][0].transcript;
+                        }
+                    }
+                };
+
+                recognition.onerror = (e) => console.log("Speech Error Ignored:", e);
+                recognition.start();
+            } catch (err) {
+                console.log("Speech Recognition not supported on this device.");
+            }
+        }
+
+        async function finishAndUploadReading() {
+            const btn = document.getElementById('btn-submit-reading');
+            btn.disabled = true;
+            btn.innerText = "Đang nộp bài (Vui lòng đợi)...";
+
+            clearInterval(timerInterval);
+            if (recognition) {
+                try { recognition.stop(); } catch(e){}
+            }
+            
+            const cleanSpoken = spokenTranscriptFull.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, "").trim();
+            const spokenWordsList = cleanSpoken ? cleanSpoken.split(/\s+/) : [];
+
+            let wrongWordsAll = [];
+            let wrongSentencesHTML = [];
+
+            if (spokenWordsList.length >= 5) {
+                originalSentences.forEach((sentence, sIdx) => {
+                    const wordsInSentence = sentence.trim().split(/\s+/);
+                    let sentenceHasError = false;
+                    let sentenceMarkup = "";
+
+                    wordsInSentence.forEach(word => {
+                        const cleanWord = word.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, "");
+                        
+                        if (cleanWord && !spokenWordsList.includes(cleanWord)) {
+                            sentenceHasError = true;
+                            wrongWordsAll.push(word);
+                            sentenceMarkup += `<span class="word-wrong-submitted">${word}</span> `;
+                        } else {
+                            sentenceMarkup += `${word} `;
+                        }
+                    });
+
+                    if (sentenceHasError) {
+                        wrongSentencesHTML.push(`<p style="margin-bottom:8px;"><b>Câu ${sIdx + 1}:</b> "${sentenceMarkup.trim()}"</p>`);
+                    }
+                });
+
+                if (wrongSentencesHTML.length > 0) {
+                    document.getElementById('retry-sentences-container').classList.remove('hidden');
+                    document.getElementById('wrong-sentences-list').innerHTML = wrongSentencesHTML.join("");
+                }
+            }
+
+            mediaRecorder.onstop = async () => {
+                const videoBlob = new Blob(recordedChunks, { type: "video/webm" });
+                const fileName = `video_${activeStudent.class}_${Date.now()}.webm`;
+                
+                try {
+                    const { data: storageData, error: storageError } = await supabaseClient
+                        .storage
+                        .from('videos')
+                        .upload(fileName, videoBlob, { contentType: 'video/webm', cacheControl: '3600', upsert: false });
+
+                    if (storageError) throw storageError;
+
+                    const { data: urlData } = supabaseClient.storage.from('videos').getPublicUrl(fileName);
+                    const publicVideoUrl = urlData.publicUrl;
+
+                    const { error: dbError } = await supabaseClient.from('bai_nop').insert([
+                        { 
+                            ten_hoc_sinh: activeStudent.name, 
+                            lop: activeStudent.class, 
+                            thoi_gian_doc: `${totalSeconds} giây`,
+                            video_clip: publicVideoUrl
+                        }
+                    ]);
+
+                    if(!dbError) {
+                        alert(`Chúc mừng con đã hoàn thành và nộp bài đọc thành công! 🎉`);
+                        location.reload();
+                    } else {
+                        throw dbError;
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("Gặp sự cố đường truyền mạng, con nộp lại bài nhé!");
+                    btn.disabled = false;
+                    btn.innerText = "Con Đọc Xong Rồi, Nộp Bài! 🎉";
+                } finally {
+                    if(streamRef) streamRef.getTracks().forEach(track => track.stop());
+                }
+            };
+            
+            mediaRecorder.stop();
+        }
+
+        async function updateLessonInCloud() {
+            const title = document.getElementById('teacher-new-title').value.trim();
+            const content = document.getElementById('teacher-new-content').value.trim();
+            if(!title || !content) { alert("Vui lòng nhập đủ tiêu đề và nội dung bài đọc!"); return; }
+
+            const { error } = await supabaseClient.from('bai_doc').insert([{ tieu_de: title, noi_dung: content }]);
+            if(!error) {
+                alert("Đã cập nhật bài đọc thành công!");
+                document.getElementById('teacher-new-title').value = "";
+                document.getElementById('teacher-new-content').value = "";
+            }
+        }
+
+        function toggleSelectAll(masterCb) {
+            const checkboxes = document.querySelectorAll('.sub-checkbox');
+            checkboxes.forEach(cb => cb.checked = masterCb.checked);
+        }
+
+        async function deleteSelectedSubmissions() {
+            const selectedCbs = document.querySelectorAll('.sub-checkbox:checked');
+            if (selectedCbs.length === 0) {
+                alert("Cô vui lòng tích chọn ít nhất 1 bài đọc để xóa nhé!");
+                return;
+            }
+
+            const confirmDelete = confirm(`Cô có chắc chắn muốn xóa hàng loạt ${selectedCbs.length} bài nộp đã chọn không?`);
+            if (!confirmDelete) return;
+
+            try {
+                for (let cb of selectedCbs) {
+                    const id = cb.value;
+                    const videoUrl = cb.getAttribute('data-url');
+
+                    await supabaseClient.from('bai_nop').delete().eq('id', id);
+
+                    if (videoUrl && videoUrl.includes('/videos/')) {
+                        const fileName = videoUrl.split('/videos/').pop();
+                        await supabaseClient.storage.from('videos').remove([fileName]);
+                    }
+                }
+
+                alert(`Đã xóa thành công ${selectedCbs.length} bài đọc khỏi đám mây!`);
+                loadTeacherData();
+            } catch (err) {
+                console.error(err);
+                alert("Gặp lỗi khi xóa danh sách bài.");
+            }
+        }
+
+        async function deleteSubmission(id, studentName, videoUrl) {
+            const confirmDelete = confirm(`Bạn có chắc chắn muốn xóa bài đọc và video của học sinh: ${studentName} không?`);
+            if (!confirmDelete) return;
+
+            try {
+                const { error: dbError } = await supabaseClient.from('bai_nop').delete().eq('id', id);
+                if (dbError) throw dbError;
+
+                if (videoUrl && videoUrl.includes('/videos/')) {
+                    const fileName = videoUrl.split('/videos/').pop();
+                    await supabaseClient.storage.from('videos').remove([fileName]);
+                }
+
+                alert(`Đã xóa bài của học sinh ${studentName} thành công!`);
+                loadTeacherData();
+            } catch (err) {
+                console.error(err);
+                alert("Gặp lỗi khi xóa bài.");
+            }
+        }
+
+        // HÀM SẮP XẾP DANH SÁCH THEO TÊN LỚP (A-Z HOẶC Z-A)
+        function sortSubmissionsByClass() {
+            if (!allSubmissions || allSubmissions.length === 0) return;
+
+            allSubmissions.sort((a, b) => {
+                const classA = (a.lop || '').trim().toLowerCase();
+                const classB = (b.lop || '').trim().toLowerCase();
+                
+                if (isClassSortAsc) {
+                    return classA.localeCompare(classB, 'vi', { numeric: true });
+                } else {
+                    return classB.localeCompare(classA, 'vi', { numeric: true });
+                }
+            });
+
+            isClassSortAsc = !isClassSortAsc; // Đảo chiều sắp xếp cho lần bấm tiếp theo
+            renderTeacherTable(allSubmissions);
+        }
+
+        async function loadTeacherData() {
+            const { data, error } = await supabaseClient.from('bai_nop').select('*').order('id', { ascending: false });
+            allSubmissions = data || [];
+            renderTeacherTable(allSubmissions);
+        }
+
+        function renderTeacherTable(list) {
+            const tbody = document.getElementById('teacher-table-body');
+            
+            if(list && list.length > 0) {
+                tbody.innerHTML = list.map(r => {
+                    const videoCell = r.video_clip 
+                        ? `<a href="${r.video_clip}" target="_blank" class="btn-view-video"><i class="fa-solid fa-circle-play"></i> Xem Clip 🎥</a>` 
+                        : `<span style="color:#64748b; font-size:0.85rem;">Không có clip</span>`;
+
+                    return `
+                        <tr>
+                            <td style="text-align:center;"><input type="checkbox" class="sub-checkbox checkbox-large" value="${r.id}" data-url="${r.video_clip}"></td>
+                            <td><b>${r.ten_hoc_sinh}</b><br><small style="color:#64748b;">${new Date(r.ngay_nop).toLocaleDateString('vi-VN')}</small></td>
+                            <td><span style="background: var(--primary-light); color: var(--primary-color); padding: 4px 10px; border-radius: 8px; font-weight:700;">${r.lop}</span></td>
+                            <td><i class="fa-regular fa-clock"></i> ${r.thoi_gian_doc}</td>
+                            <td>${videoCell}</td>
+                            <td>
+                                <button class="btn-delete-row" onclick="deleteSubmission(${r.id}, '${r.ten_hoc_sinh}', '${r.video_clip}')">
+                                    <i class="fa-solid fa-trash-can"></i> Xóa
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } else {
+                tbody.innerHTML = `<tr><td colspan="6">Chưa có học sinh nào nộp bài.</td></tr>`;
+            }
+        }
+    </script>
+</body>
+</html>
